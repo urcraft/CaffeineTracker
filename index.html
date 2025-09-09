@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Caffeine Intake Tracker</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="app__header">
+        <h1>Caffeine Tracker</h1>
+        <p class="subtitle">Track your coffee caffeine toward the 400mg daily guideline.</p>
+      </header>
+
+      <section class="stats" aria-live="polite">
+        <div class="stats__numbers">
+          <div>
+            <div class="label">Total today</div>
+            <div class="value" id="totalMg">0 mg</div>
+          </div>
+          <div>
+            <div class="label">Limit</div>
+            <div class="value">400 mg</div>
+          </div>
+          <div>
+            <div class="label" id="remainingLabel">Remaining</div>
+            <div class="value" id="remainingMg">400 mg</div>
+          </div>
+        </div>
+
+  <div id="progress" class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="400" aria-valuenow="0" aria-label="Caffeine toward daily limit">
+          <div class="progress__bar" id="progressBar">
+            <span class="progress__text" id="progressText">0%</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="controls">
+        <div class="buttons">
+          <button class="btn" data-type="espresso" aria-label="Add one shot of espresso (60 milligrams)">
+            Espresso +60mg
+          </button>
+          <button class="btn" data-type="americano" aria-label="Add one americano (150 milligrams)">
+            Americano +150mg
+          </button>
+          <button class="btn" data-type="cappuccino" aria-label="Add one cappuccino (80 milligrams)">
+            Cappuccino +80mg
+          </button>
+        </div>
+
+        <div class="secondary">
+          <button class="btn btn--ghost" id="resetBtn" aria-label="Reset today’s caffeine total">Reset</button>
+        </div>
+      </section>
+
+      <footer class="app__footer">
+        <small>
+          Info: Typical caffeine amounts vary by cafe and serving size. This tool is for rough tracking only.
+        </small>
+      </footer>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+  </html>
