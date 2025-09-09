@@ -108,3 +108,34 @@ body {
 @media (max-width: 540px) {
   .buttons { grid-template-columns: 1fr; }
 }
+
+/* Calendar */
+.calendar { margin-top: 20px; }
+.calendar__title { font-size: 16px; margin: 8px 0 12px; color: var(--muted); }
+.calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.calendar__cell {
+  background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));
+  border: 1px solid var(--border);
+  padding: 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.calendar__cell--today { box-shadow: 0 0 0 2px rgba(34,197,94,0.12); }
+.calendar__date { color: var(--muted); margin-bottom: 6px; }
+.calendar__value { font-weight: 800; font-size: 13px; }
+.calendar__value--empty { color: var(--muted); }
+.calendar__value--low { color: var(--primary); }
+.calendar__value--med { color: var(--warning); }
+.calendar__value--high { color: var(--danger); }
+
+@media (max-width: 540px) {
+  .calendar__grid { grid-template-columns: repeat(3, 1fr); }
+}

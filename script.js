@@ -12,16 +12,41 @@
   const progressBar = document.getElementById('progressBar');
   const progressText = document.getElementById('progressText');
   const resetBtn = document.getElementById('resetBtn');
+  const calendarGrid = document.getElementById('calendarGrid');
 
   let total = 0;
 
-  // Restore previous session
-  try {
-    const saved = localStorage.getItem('caffeine_total');
-    if (saved) total = Math.max(0, Math.min(LIMIT * 2, parseInt(saved, 10) || 0));
-  } catch (_) {
-    // ignore storage errors
+  // Helpers for date-keyed daily totals in localStorage
+  function todayKey(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `caffeine:${y}-${m}-${d}`;
   }
+
+  function saveDailyTotal(date = new Date(), value = 0) {
+    try { localStorage.setItem(todayKey(date), String(value)); } catch (_) {}
+  }
+
+  function loadDailyTotal(date = new Date()) {
+    try { return parseInt(localStorage.getItem(todayKey(date)) || '0', 10) || 0; } catch (_) { return 0; }
+  }
+
+  function loadTotalsForRange(days = 30) {
+    const results = [];
+    for (let i = 0; i < days; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      results.push({ date: d, total: loadDailyTotal(d) });
+    }
+    return results;
+  }
+
+  // Restore today's total from per-day storage
+  try {
+    total = loadDailyTotal(new Date());
+    total = Math.max(0, Math.min(LIMIT * 2, total));
+  } catch (_) { total = 0; }
 
   function clamp(n, min, max) { return Math.min(max, Math.max(min, n)); }
 
@@ -53,14 +78,16 @@
 
   function add(amount) {
     total = clamp(total + amount, 0, LIMIT * 2);
-    try { localStorage.setItem('caffeine_total', String(total)); } catch (_) {}
-    updateUI();
+  saveDailyTotal(new Date(), total);
+  updateUI();
+  renderCalendar();
   }
 
   function reset() {
     total = 0;
-    try { localStorage.removeItem('caffeine_total'); } catch (_) {}
-    updateUI();
+  saveDailyTotal(new Date(), 0);
+  updateUI();
+  renderCalendar();
   }
 
   // Event delegation for beverage buttons
@@ -76,4 +103,29 @@
 
   // Initialize UI
   updateUI();
+  renderCalendar();
+
+  // --- Calendar rendering ---
+  function formatShortDate(d) {
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  }
+
+  function renderCalendar(days = 30) {
+    if (!calendarGrid) return;
+    const items = loadTotalsForRange(days);
+    calendarGrid.innerHTML = '';
+    items.forEach(({ date, total: t }) => {
+      const el = document.createElement('div');
+      el.className = 'calendar__cell';
+      const isToday = (new Date().toDateString() === date.toDateString());
+      if (isToday) el.classList.add('calendar__cell--today');
+      // color scale: 0 = empty, >0 small, >200 medium, >350 high
+      let tone = 'empty';
+      if (t >= 350) tone = 'high';
+      else if (t >= 200) tone = 'med';
+      else if (t > 0) tone = 'low';
+      el.innerHTML = `<div class="calendar__date">${formatShortDate(date)}</div><div class="calendar__value calendar__value--${tone}">${t} mg</div>`;
+      calendarGrid.appendChild(el);
+    });
+  }
 })();
